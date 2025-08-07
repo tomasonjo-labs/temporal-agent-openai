@@ -1,0 +1,9 @@
+rapidfuzz
+scipy
+tiktoken
+tenacity
+openai
+chonkie
+jinja2
+neo4j
+datasets<3.0
