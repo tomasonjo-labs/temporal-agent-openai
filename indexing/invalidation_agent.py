@@ -563,31 +563,34 @@ class InvalidationAgent:
 
         # 2. Execute Neo4j query
         query = """
-            MATCH (t:Triplet)-[:BELONGS_TO]->(e:Event)
-            WHERE (t.subject_id IN $entity_ids OR t.object_id IN $entity_ids)
-                AND t.predicate IN $predicates
-                AND e.statement_type = $statement_type
+            MATCH (e:Event)
+            WHERE e.statement_type = $statement_type
+            MATCH (t:Triplet)-[:BELONGS_TO]->(e)
+            WHERE t.predicate IN $predicates
+            MATCH (t)-[:SUBJECT]->(subject:Entity)
+            MATCH (t)-[:OBJECT]->(object:Entity)
+            WHERE (subject.id IN $entity_ids OR object.id IN $entity_ids)
             RETURN 
-                t.id AS triplet_id,
-                t.subject_name AS subject_name,
-                t.subject_id AS subject_id,
-                t.predicate AS predicate,
-                t.object_name AS object_name,
-                t.object_id AS object_id,
-                t.value AS value,
-                t.event_id AS event_id,
-                e.id AS event_id_check,
-                e.chunk_id AS chunk_id,
-                e.statement AS statement,
-                e.triplets AS triplets_json,
-                e.statement_type AS statement_type,
-                e.temporal_type AS temporal_type,
-                e.valid_at AS valid_at,
-                e.invalid_at AS invalid_at,
-                e.created_at AS created_at,
-                e.expired_at AS expired_at,
-                e.invalidated_by AS invalidated_by,
-                e.embedding AS embedding
+            t.id AS triplet_id,
+            subject.name AS subject_name,
+            subject.id AS subject_id,
+            t.predicate AS predicate,
+            object.name AS object_name,
+            object.id AS object_id,
+            t.value AS value,
+            t.event_id AS event_id,
+            e.id AS event_id_check,
+            e.chunk_id AS chunk_id,
+            e.statement AS statement,
+            e.triplets AS triplets_json,
+            e.statement_type AS statement_type,
+            e.temporal_type AS temporal_type,
+            e.valid_at AS valid_at,
+            e.invalid_at AS invalid_at,
+            e.created_at AS created_at,
+            e.expired_at AS expired_at,
+            e.invalidated_by AS invalidated_by,
+            e.embedding AS embedding
         """
 
         records, _, _ = await self.driver.execute_query(

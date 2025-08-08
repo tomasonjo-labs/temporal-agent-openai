@@ -51,7 +51,6 @@ async def insert_event(driver, event_data: dict) -> None:
         MATCH (c:Chunk {id: $chunk_id})
         MERGE (e:Event {id: $id})
         SET e.statement = $statement,
-            e.embedding = $embedding,
             e.triplets = $triplets,
             e.statement_type = $statement_type,
             e.temporal_type = $temporal_type,
@@ -61,6 +60,9 @@ async def insert_event(driver, event_data: dict) -> None:
             e.invalid_at = $invalid_at,
             e.invalidated_by = $invalidated_by
         MERGE (e)-[:BELONGS_TO]->(c)
+        WITH e, $embedding AS embedding
+        WHERE embedding IS NOT NULL
+        CALL db.create.setNodeVectorProperty(e, 'embedding', embedding)
         """,
         **event_data,
     )
@@ -75,15 +77,11 @@ async def insert_triplet(driver, triplet_data: dict) -> None:
         MATCH (object:Entity {id: $object_id})
         MERGE (t:Triplet {id: $id})
         SET t.event_id = $event_id,
-            t.subject_name = $subject_name,
-            t.subject_id = $subject_id,
             t.predicate = $predicate,
-            t.object_name = $object_name,
-            t.object_id = $object_id,
             t.value = $value
         MERGE (t)-[:BELONGS_TO]->(e)
-        MERGE (subject)-[:SUBJECT]->(t)
-        MERGE (object)-[:OBJECT]->(t)
+        MERGE (subject)<-[:SUBJECT]-(t)
+        MERGE (object)<-[:OBJECT]-(t)
         """,
         **triplet_data,
     )

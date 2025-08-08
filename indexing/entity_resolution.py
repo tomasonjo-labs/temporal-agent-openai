@@ -64,28 +64,6 @@ async def update_entity_references(driver, old_id: str, new_id: str) -> None:
         new_id=new_id,
     )
 
-    # Update subject relationships in Triplets
-    await driver.execute_query(
-        """
-        MATCH (t:Triplet)
-        WHERE t.subject_id = $old_id
-        SET t.subject_id = $new_id
-        """,
-        old_id=old_id,
-        new_id=new_id,
-    )
-
-    # Update object relationships in Triplets
-    await driver.execute_query(
-        """
-        MATCH (t:Triplet)
-        WHERE t.object_id = $old_id
-        SET t.object_id = $new_id
-        """,
-        old_id=old_id,
-        new_id=new_id,
-    )
-
 
 async def remove_entity(driver, entity_id: str) -> None:
     """

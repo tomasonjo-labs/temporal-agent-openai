@@ -12,7 +12,7 @@ from utils import parse_date_str
 class Chunk(BaseModel):
     """A chunk of text from an earnings call."""
 
-    id: uuid.UUID = Field(default_factory=lambda: str(uuid.uuid4()))
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     text: str
     metadata: dict[str, Any]
 
@@ -20,7 +20,7 @@ class Chunk(BaseModel):
 class Transcript(BaseModel):
     """A transcript of a company earnings call."""
 
-    id: uuid.UUID = Field(default_factory=lambda: str(uuid.uuid4()))
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     text: str
     company: str
     date: datetime
@@ -154,7 +154,7 @@ class RawTriplet(BaseModel):
 class Triplet(BaseModel):
     """Model representing a subject-predicate-object triplet."""
 
-    id: uuid.UUID = Field(default_factory=uuid.uuid4)
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     event_id: uuid.UUID | None = None
     subject_name: str
     subject_id: int | uuid.UUID
@@ -169,7 +169,7 @@ class Triplet(BaseModel):
     ) -> "Triplet":
         """Create a Triplet instance from a RawTriplet, optionally associating it with an event_id."""
         return cls(
-            id=uuid.uuid4(),
+            id=str(uuid.uuid4()),
             event_id=event_id,
             subject_name=raw_triplet.subject_name,
             subject_id=raw_triplet.subject_id,
@@ -196,12 +196,12 @@ class Entity(BaseModel):
     'resolved_id' is set to the canonical id if this is an alias.
     """
 
-    id: uuid.UUID = Field(default_factory=uuid.uuid4)
-    event_id: uuid.UUID | None = None
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    event_id: str | None = None
     name: str
     type: str
     description: str
-    resolved_id: uuid.UUID | None = None
+    resolved_id: str | None = None
 
     @classmethod
     def from_raw(
@@ -209,7 +209,7 @@ class Entity(BaseModel):
     ) -> "Entity":
         """Create an Entity instance from a RawEntity, optionally associating it with an event_id."""
         return cls(
-            id=uuid.uuid4(),
+            id=str(uuid.uuid4()),
             event_id=event_id,
             name=raw_entity.name,
             type=raw_entity.type,
@@ -228,18 +228,18 @@ class RawExtraction(BaseModel):
 class TemporalEvent(BaseModel):
     """Model representing a temporal event with statement, triplet, and validity information."""
 
-    id: uuid.UUID = Field(default_factory=uuid.uuid4)
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     chunk_id: str
     statement: str
-    embedding: list[float] = Field(default_factory=lambda: [0.0] * 256)
-    triplets: list[uuid.UUID]
+    embedding: list[float] | None = None
+    triplets: list[str]
     valid_at: datetime | None = None
     invalid_at: datetime | None = None
     temporal_type: TemporalType
     statement_type: StatementType
     created_at: datetime = Field(default_factory=datetime.now)
     expired_at: datetime | None = None
-    invalidated_by: uuid.UUID | None = None
+    invalidated_by: str | None = None
 
     @property
     def triplets_json(self) -> str:
@@ -251,7 +251,7 @@ class TemporalEvent(BaseModel):
         """Parse JSON string back into list of UUIDs."""
         if not triplets_str or triplets_str == "[]":
             return []
-        return [uuid.UUID(t) for t in json.loads(triplets_str)]
+        return json.loads(triplets_str)
 
     @model_validator(mode="after")
     def set_expired_at(self) -> "TemporalEvent":
